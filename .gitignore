@@ -1,0 +1,14 @@
+# Dolaczone narzedzia - duze binarki (>100 MB, GitHub ich nie przyjmie).
+# Odtwarza je: program\pobierz-narzedzia.ps1
+program/bin/
+
+# Zbudowany launcher - odtwarza go: program\build-exe.ps1
+Pobieranie muzyki.exe
+
+# Wyniki dzialania programu (gdyby powstaly w folderze projektu)
+muzyka/
+*.iso
+
+# Smieci systemowe
+Thumbs.db
+desktop.ini
