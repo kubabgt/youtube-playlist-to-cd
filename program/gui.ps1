@@ -26,9 +26,10 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::Default } catch {}
 [xml]$xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Pobieranie muzyki z YouTube" Height="884" Width="760" MinWidth="700" MinHeight="580"
+        Title="Pobieranie muzyki z YouTube" Height="884" Width="760"
         WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="13"
-        Foreground="#4A3B2A" Background="#16233F">
+        WindowStyle="None" AllowsTransparency="True" ResizeMode="CanMinimize"
+        Foreground="#4A3B2A" Background="Transparent">
   <Window.Resources>
     <Style x:Key="Etykieta" TargetType="TextBlock">
       <Setter Property="Foreground" Value="#A2916F"/>
@@ -290,12 +291,36 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::Default } catch {}
         </Setter.Value>
       </Setter>
     </Style>
+    <Style x:Key="PrzyciskOkna" TargetType="Button">
+      <Setter Property="Width" Value="30"/>
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Margin" Value="4,0,0,0"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="b" Background="#26FFFFFF" CornerRadius="15">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="b" Property="Background" Value="#44FFFFFF"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
   </Window.Resources>
 
-  <Grid>
-    <!-- TLO: kremowa plansza w kratke -->
-    <Rectangle>
-      <Rectangle.Fill>
+  <Grid Background="Transparent">
+    <!-- Zaokraglona powloka aplikacji (kremowa plansza w kratke) -->
+    <Border x:Name="shell" CornerRadius="22" Margin="12">
+      <Border.Effect>
+        <DropShadowEffect Color="#0A1120" BlurRadius="28" ShadowDepth="0" Opacity="0.55"/>
+      </Border.Effect>
+      <Border.Background>
         <DrawingBrush TileMode="Tile" Viewport="0,0,56,56" ViewportUnits="Absolute" Stretch="None">
           <DrawingBrush.Drawing>
             <DrawingGroup>
@@ -313,8 +338,7 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::Default } catch {}
             </DrawingGroup>
           </DrawingBrush.Drawing>
         </DrawingBrush>
-      </Rectangle.Fill>
-    </Rectangle>
+      </Border.Background>
 
     <!-- TRESC -->
     <Grid>
@@ -325,8 +349,8 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::Default } catch {}
       </Grid.RowDefinitions>
 
       <!-- Naglowek: granatowy pasek ze wzgorzami -->
-      <Grid Grid.Row="0" Height="122">
-        <Border>
+      <Grid x:Name="pasekTytulu" Grid.Row="0" Height="122">
+        <Border CornerRadius="22,22,0,0">
           <Border.Background>
             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
               <GradientStop Color="#2C5AA6" Offset="0"/>
@@ -346,6 +370,10 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::Default } catch {}
             <TextBlock Text="Pobieranie muzyki z YouTube" FontSize="23" FontWeight="Bold" Foreground="#FFFFFF"/>
             <TextBlock Text="Pobierz cala playliste, podziel na plyty i wypal - w jednym oknie." Foreground="#D4E3F7" FontSize="12.5" Margin="0,2,0,0"/>
           </StackPanel>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,10,0">
+          <Button x:Name="btnMinimalizuj" Style="{StaticResource PrzyciskOkna}" Content="&#x2013;" ToolTip="Minimalizuj"/>
+          <Button x:Name="btnZamknij" Style="{StaticResource PrzyciskOkna}" Content="&#x2715;" ToolTip="Zamknij"/>
         </StackPanel>
       </Grid>
 
@@ -530,7 +558,7 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::Default } catch {}
       </ScrollViewer>
 
       <!-- Stopka: postep + akcje (zawsze widoczna) -->
-      <Border Grid.Row="2" Background="#FFFDF8" BorderBrush="#E3D4AC" BorderThickness="0,1.5,0,0" Padding="24,14,24,16">
+      <Border Grid.Row="2" Background="#FFFDF8" BorderBrush="#E3D4AC" BorderThickness="0,1.5,0,0" CornerRadius="0,0,22,22" Padding="24,14,24,16">
         <StackPanel>
           <Grid>
             <TextBlock x:Name="lblPostep" Text="Gotowy" Foreground="#4A3B2A" FontWeight="SemiBold"/>
@@ -551,6 +579,7 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::Default } catch {}
         </StackPanel>
       </Border>
     </Grid>
+    </Border>
   </Grid>
 </Window>
 "@
@@ -930,5 +959,13 @@ $script:btnWypal.Add_Click({
     })
     $script:bTimer.Start()
 })
+
+# Okno bez systemowej belki: przeciaganie za naglowek + wlasne przyciski
+$pasekTytulu = $win.FindName("pasekTytulu")
+if ($pasekTytulu) { $pasekTytulu.Add_MouseLeftButtonDown({ try { $win.DragMove() } catch {} }) }
+$btnZamknij = $win.FindName("btnZamknij")
+if ($btnZamknij) { $btnZamknij.Add_Click({ $win.Close() }) }
+$btnMinimalizuj = $win.FindName("btnMinimalizuj")
+if ($btnMinimalizuj) { $btnMinimalizuj.Add_Click({ $win.WindowState = [System.Windows.WindowState]::Minimized }) }
 
 $win.ShowDialog() | Out-Null
