@@ -467,7 +467,7 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::Default } catch {}
                       <ComboBoxItem Content="Czasu (min) - Audio CD"/>
                     </ComboBox>
                     <TextBlock Text="Limit:" VerticalAlignment="Center" Margin="18,0,8,0" Foreground="#4A3B2A"/>
-                    <TextBox x:Name="txtLimit" Style="{StaticResource Pole}" Width="64" Height="32" Text="650" HorizontalContentAlignment="Center"/>
+                    <TextBox x:Name="txtLimit" Style="{StaticResource Pole}" Width="88" Height="32" Padding="6,0" Text="650" HorizontalContentAlignment="Center"/>
                     <TextBlock x:Name="lblJedn" Text="MB" VerticalAlignment="Center" Margin="8,0,0,0" FontWeight="SemiBold" Foreground="#2E7CE4"/>
                   </StackPanel>
                   <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
